@@ -1,5 +1,7 @@
 package com.example.vbt.algorithm.detection.continuous;
 
+import android.widget.ArrayAdapter;
+
 import com.example.vbt.algorithm.config.LiftParameters;
 import com.example.vbt.algorithm.config.LiftProfiles;
 import com.example.vbt.algorithm.model.Rep;
@@ -14,6 +16,8 @@ public final class BenchAnalyzer implements LiftAnalyzer{
     static final double MIN_MEAN_TO_PEAK = 0.5;
     static final double UNRACK_MAX_ROM_M = 0.17;
     static final double UNRACK_MAX_MEAN_TO_PEAK = 0.60;
+    static final double ROM_CORRECTION_EXPONENT = 0.6;
+    static final double MIN_ROM_RATIO = 0.3;
 
     @Override
     public List<Rep> analyze(AnalysisSignal s, LiftParameters p, double afterPeakT){
@@ -46,7 +50,7 @@ public final class BenchAnalyzer implements LiftAnalyzer{
                 out.add(r);
             }
         }
-        return out;
+        return correctShortRom(out, p);
     }
 
     private static List<Rep> run(AnalysisSignal s, LiftParameters p, double afterPeakT){
@@ -78,5 +82,24 @@ public final class BenchAnalyzer implements LiftAnalyzer{
         }
         Arrays.sort(roms);
         return roms[roms.length / 2];
+    }
+
+    private static List<Rep> correctShortRom(List<Rep> reps, LiftParameters p){
+        if(p.referenceRomM <= 0){
+            return reps;
+        }
+
+        List<Rep> out = new ArrayList<>();
+        for(Rep r: reps){
+            double ratio = r.romM / p.referenceRomM;
+            if(ratio >= 1.0){
+                out.add(r);
+                continue;
+            }
+            double k = Math.pow(Math.max(ratio, MIN_ROM_RATIO), -ROM_CORRECTION_EXPONENT);
+            out.add(new Rep(r.number, r.startS, r.endS, r.meanVelocity * k,
+                    r.peakVelocity * k, r.meanGyro, r.romM * k));
+        }
+        return out;
     }
 }
