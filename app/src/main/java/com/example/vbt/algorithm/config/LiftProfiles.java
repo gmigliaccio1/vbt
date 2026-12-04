@@ -5,7 +5,7 @@ import com.example.vbt.algorithm.model.Lift;
 public final class LiftProfiles {
     public static final LiftParameters BENCH_CONTINUOUS = LiftParameters.builder()
             .minPeakHeight(0.10).minRepDistanceS(1.0).minRepDurationS(0.3).rom(0.12,0.40)
-            .repEndFraction(0.15).cycleOffsetMaxS(6.0).referenceRom(0.26).build();
+            .repEndFraction(0.15).cycleOffsetMaxS(6.0).referenceRom(0.25).build();
 
     public static final LiftParameters BENCH_CALM = LiftParameters.builder()
             .minPeakHeight(0.10).minRepDistanceS(1.0).minRepDurationS(0.3).rom(0.12,0.40)

@@ -1,7 +1,5 @@
 package com.example.vbt.algorithm.detection.continuous;
 
-import android.widget.ArrayAdapter;
-
 import com.example.vbt.algorithm.config.LiftParameters;
 import com.example.vbt.algorithm.config.LiftProfiles;
 import com.example.vbt.algorithm.model.Rep;
