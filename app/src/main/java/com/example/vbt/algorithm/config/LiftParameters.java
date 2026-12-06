@@ -20,6 +20,7 @@ public final class LiftParameters {
     public final double knotAccStd;
     public final double knotWindowS;
     public final double referenceRomM;
+    public final double maxReportDelayS;
 
     private LiftParameters(Builder b) {
         this.calibrationWindowS = b.calibrationWindowS;
@@ -40,6 +41,7 @@ public final class LiftParameters {
         this.knotAccStd = b.knotAccStd;
         this.knotWindowS = b.knotWindowS;
         this.referenceRomM = b.referenceRomM;
+        this.maxReportDelayS = b.maxReportDelayS;
     }
 
     public static Builder builder() {
@@ -65,6 +67,7 @@ public final class LiftParameters {
         private double knotAccStd = 0.2;
         private double knotWindowS = 0.6;
         private double referenceRomM = 0.0;
+        private double maxReportDelayS = 0.0;
 
         public Builder orientationAlpha(double v) {
             this.orientationAlpha = v;
@@ -126,6 +129,11 @@ public final class LiftParameters {
 
         public Builder referenceRom(double m) {
             this.referenceRomM = m;
+            return this;
+        }
+
+        public Builder maxReportDelay(double s){
+            this.maxReportDelayS = s;
             return this;
         }
 

@@ -165,6 +165,9 @@ public final class ContinuousStreamingStrategy implements StreamingRepDetectionS
             if(r.startS < lastPeakT){
                 continue;
             }
+            if(params.maxReportDelayS > 0 && t[n - 1] - r.endS > params.maxReportDelayS){
+                continue;
+            }
             lastPeakT = Math.max(lastPeakT, 0.5 * (r.startS + r.endS));
             repCount++;
             listener.onRep(r.withNumber(repCount));
