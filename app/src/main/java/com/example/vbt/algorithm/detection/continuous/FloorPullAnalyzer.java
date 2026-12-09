@@ -161,7 +161,7 @@ public final class FloorPullAnalyzer {
                     && gyroMax <= p.maxRepGyroDps;
             if(valid && ts[st + pk] > afterPeakT + 0.5){
                 out.add(new Rep(0, ts[st + l], ts[st + r], rom / dur,
-                        peak, gyroSum / (r - l), rom));
+                        peak * p.peakGain, gyroSum / (r - l), rom));
             }
             searchFrom = after;
             if(searchFrom >= mid){

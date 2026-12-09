@@ -16,6 +16,7 @@ public final class ContinuousRepAnalyzer {
     static final double KNOT_GYRO_MEAN = 25.0;
     static final double SMOOTH_S = 0.15;
     static final double PEAK_WINDOW_S = 6.0;
+    static final int MIN_SPIKE_SAMPLES = 8;
 
     private ContinuousRepAnalyzer(){
 
@@ -86,6 +87,26 @@ public final class ContinuousRepAnalyzer {
         if(r >= n - 1 || l == 0 || r <= l + 1){
             return null;
         }
+        boolean spikeAllowed = false;
+        if(p.trimRackSpike){
+            for(int i = pk + 1; i <= r; i++){
+                if(gyro[i] > p.maxRepGyroDps){
+                    r = i - 1;
+                    break;
+                }
+            }
+            if(r <= l + 1){
+                return null;
+            }
+            int spikes = 0;
+            for(int i = l + 1; i <= r; i++){
+                if(gyro[i] > p.maxRepGyroDps){
+                    spikes++;
+                }
+            }
+            spikeAllowed = spikes < MIN_SPIKE_SAMPLES;
+        }
+
         double rom = 0.0;
         double peak = Double.NEGATIVE_INFINITY;
         double gyroSum = 0.0;
@@ -99,7 +120,7 @@ public final class ContinuousRepAnalyzer {
         }
         double dur = t[r] - t[l];
         if(dur < p.minRepDurationS || peak < p.minPeakHeight || rom < p.minRomM ||
-                rom > p.maxRomM || gyroMax > p.maxRepGyroDps){
+                rom > p.maxRomM || (gyroMax > p.maxRepGyroDps && !spikeAllowed)){
             return null;
         }
         return new Rep(0, t[l], t[r], rom / dur, peak,

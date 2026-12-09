@@ -21,6 +21,8 @@ public final class LiftParameters {
     public final double knotWindowS;
     public final double referenceRomM;
     public final double maxReportDelayS;
+    public final boolean trimRackSpike;
+    public final double peakGain;
 
     private LiftParameters(Builder b) {
         this.calibrationWindowS = b.calibrationWindowS;
@@ -42,6 +44,8 @@ public final class LiftParameters {
         this.knotWindowS = b.knotWindowS;
         this.referenceRomM = b.referenceRomM;
         this.maxReportDelayS = b.maxReportDelayS;
+        this.trimRackSpike = b.trimRackSpike;
+        this.peakGain = b.peakGain;
     }
 
     public static Builder builder() {
@@ -68,6 +72,8 @@ public final class LiftParameters {
         private double knotWindowS = 0.6;
         private double referenceRomM = 0.0;
         private double maxReportDelayS = 0.0;
+        private boolean trimRackSpike = false;
+        private double peakGain = 1.0;
 
         public Builder orientationAlpha(double v) {
             this.orientationAlpha = v;
@@ -134,6 +140,16 @@ public final class LiftParameters {
 
         public Builder maxReportDelay(double s){
             this.maxReportDelayS = s;
+            return this;
+        }
+
+        public Builder trimRackSpike(boolean on){
+            this.trimRackSpike = on;
+            return this;
+        }
+
+        public Builder peakGain(double g){
+            this.peakGain = g;
             return this;
         }
 
