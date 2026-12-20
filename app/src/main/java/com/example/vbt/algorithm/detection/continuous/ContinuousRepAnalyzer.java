@@ -17,6 +17,8 @@ public final class ContinuousRepAnalyzer {
     static final double SMOOTH_S = 0.15;
     static final double PEAK_WINDOW_S = 6.0;
     static final int MIN_SPIKE_SAMPLES = 8;
+    static final double SHADOW_GAP_S = 1.8;
+    static final double SHADOW_RATIO = 0.65;
 
     private ContinuousRepAnalyzer(){
 
@@ -46,6 +48,10 @@ public final class ContinuousRepAnalyzer {
         for(int k = 0; k < peaks.length; k++){
             int pk = peaks[k];
             if(t[pk] <= afterPeakT + 0.5){
+                continue;
+            }
+            if(p.trimRackSpike && k > 0 && t[pk] - t[peaks[k - 1]] <= SHADOW_GAP_S &&
+                    s[pk] < SHADOW_RATIO * s[peaks[k - 1]]){
                 continue;
             }
             double level = 0.0;
@@ -123,7 +129,7 @@ public final class ContinuousRepAnalyzer {
                 rom > p.maxRomM || (gyroMax > p.maxRepGyroDps && !spikeAllowed)){
             return null;
         }
-        return new Rep(0, t[l], t[r], rom / dur, peak,
+        return new Rep(0, t[l], t[r], rom / dur, peak * p.peakGain,
                 gyroSum / (r - l), rom);
     }
 
@@ -143,25 +149,24 @@ public final class ContinuousRepAnalyzer {
         if(p.knotSmoothS > 0){
             calm = smooth(net, Math.max(3, (int) Math.round(p.knotSmoothS * fsKnots)));
         }
-        int i = 0;
-        while(i < n){
-            int j = i;
-            while(j < n && t[j] < t[i] + p.knotWindowS){
-                j++;
-            }
-            if(j >= n){
-                break;
-            }
-            if(isStill(calm, gyro, i, j, p.knotAccStd)){
-                double m = 0;
-                for(int k = i; k < j; k++){
-                    m += raw[k];
+        scanKnots(t, calm, gyro, raw, n, p.knotAccStd, p.knotWindowS, knots);
+        if(p.relaxKnotAccStd > 0 && !knots.isEmpty()){
+            double[] calm2 = smooth(net, Math.max(3, (int) Math.round(p.relaxKnotSmoothS * fsKnots)));
+            List<double[]> cand = new ArrayList<>();
+            scanKnots(t, calm2, gyro, raw, n, p.relaxKnotAccStd, p.knotWindowS, cand);
+            List<double[]> strict = new ArrayList<>(knots);
+            for(double[] c : cand){
+                double b = interpolate(strict, c[0]);
+                if(Math.abs(c[1] - b) <= p.relaxKnotTolM){
+                    knots.add(c);
                 }
-                knots.add(new double[]{t[(i + j) / 2], m / (j - i)});
-                i = j;
-            }else{
-                i += Math.max(1, (j - i) / 4);
             }
+            Collections.sort(knots, new Comparator<double[]>(){
+                @Override
+                public int compare(double[] a, double[] b){
+                    return Double.compare(a[0], b[0]);
+                }
+            });
         }
         double[] base = new double[n];
         int kn = knots.size();
@@ -186,6 +191,49 @@ public final class ContinuousRepAnalyzer {
             }
         }
         return base;
+    }
+
+
+    private static void scanKnots(double[] t, double[] calm, double[] gyro, double[] raw, int n,
+                                  double accStd, double windowS, List<double[]> out){
+        int i = 0;
+        while(i < n){
+            int j = i;
+            while(j < n && t[j] < t[i] + windowS){
+                j++;
+            }
+            if(j >= n){
+                break;
+            }
+            if(isStill(calm, gyro, i, j, accStd)){
+                double m = 0;
+                for(int k = i; k < j; k++){
+                    m += raw[k];
+                }
+                out.add(new double[]{t[(i + j) / 2], m / (j - i)});
+                i = j;
+            }else{
+                i += Math.max(1, (j - i) / 4);
+            }
+        }
+    }
+
+    private static double interpolate(List<double[]> kn, double ti){
+        double[] first = kn.get(0);
+        double[] last = kn.get(kn.size() - 1);
+        if(ti <= first[0]){
+            return first[1];
+        }
+        if(ti >= last[0]){
+            return last[1];
+        }
+        int k = 0;
+        while(kn.get(k + 1)[0] < ti){
+            k++;
+        }
+        double[] a = kn.get(k);
+        double[] b = kn.get(k + 1);
+        return a[1] + (b[1] - a[1]) * (ti - a[0]) / (b[0] - a[0]);
     }
 
     private static boolean isStill(double[] net, double[] gyro, int from, int to, double accStd){

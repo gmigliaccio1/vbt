@@ -19,6 +19,9 @@ public final class LiftParameters {
     public final double knotSmoothS;
     public final double knotAccStd;
     public final double knotWindowS;
+    public final double relaxKnotSmoothS;
+    public final double relaxKnotAccStd;
+    public final double relaxKnotTolM;
     public final double referenceRomM;
     public final double maxReportDelayS;
     public final boolean trimRackSpike;
@@ -42,6 +45,9 @@ public final class LiftParameters {
         this.knotSmoothS = b.knotSmoothS;
         this.knotAccStd = b.knotAccStd;
         this.knotWindowS = b.knotWindowS;
+        this.relaxKnotSmoothS = b.relaxKnotSmoothS;
+        this.relaxKnotAccStd = b.relaxKnotAccStd;
+        this.relaxKnotTolM = b.relaxKnotTolM;
         this.referenceRomM = b.referenceRomM;
         this.maxReportDelayS = b.maxReportDelayS;
         this.trimRackSpike = b.trimRackSpike;
@@ -70,6 +76,9 @@ public final class LiftParameters {
         private double knotSmoothS = 0.0;
         private double knotAccStd = 0.2;
         private double knotWindowS = 0.6;
+        private double relaxKnotSmoothS = 0.0;
+        private double relaxKnotAccStd = 0.0;
+        private double relaxKnotTolM = 0.0;
         private double referenceRomM = 0.0;
         private double maxReportDelayS = 0.0;
         private boolean trimRackSpike = false;
@@ -125,6 +134,13 @@ public final class LiftParameters {
             this.knotSmoothS = smoothS;
             this.knotAccStd = accStd;
             this.knotWindowS = windowS;
+            return this;
+        }
+
+        public Builder relaxedKnots(double smoothS, double accStd, double tolM){
+            this.relaxKnotSmoothS = smoothS;
+            this.relaxKnotAccStd = accStd;
+            this.relaxKnotTolM = tolM;
             return this;
         }
 
