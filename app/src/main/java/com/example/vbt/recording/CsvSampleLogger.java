@@ -28,6 +28,8 @@ public final class CsvSampleLogger implements Closeable {
 
     public void mark(final String text) throws IOException{
         out.write("# " + text + "\n");
+        // flushed so the review screen can read the file while it is still being recorded
+        out.flush();
     }
 
     @Override

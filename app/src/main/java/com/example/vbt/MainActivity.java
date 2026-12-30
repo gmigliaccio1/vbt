@@ -170,6 +170,8 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
 
         findViewById(R.id.btnHistory).setOnClickListener(
                 (View v) -> startActivity(new Intent(this, HistoryActivity.class)));
+        findViewById(R.id.btnReview).setOnClickListener(
+                (View v) -> startActivity(new Intent(this, ReviewActivity.class)));
     }
 
     @Override

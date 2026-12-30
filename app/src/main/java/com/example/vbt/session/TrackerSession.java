@@ -171,6 +171,16 @@ public final class TrackerSession implements BleSensorClient.Listener, RepListen
     @Override
     public void onRep(final Rep rep) {
         setReps.add(rep);
+        if (logger != null) {
+            try {
+                logger.mark(String.format(Locale.US,
+                        "rep n=%d start=%.3f end=%.3f mean=%.3f peak=%.3f rom=%.3f",
+                        setReps.size(), rep.startS, rep.endS, rep.meanVelocity,
+                        rep.peakVelocity, rep.romM));
+            } catch (IOException ignored) {
+                // the rep is still shown; only the review marker is lost
+            }
+        }
         final double loss = SetStats.lastLossPercent(setReps);
         main.post(new Runnable() {
             @Override

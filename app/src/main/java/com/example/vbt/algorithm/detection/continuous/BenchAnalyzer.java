@@ -82,7 +82,7 @@ public final class BenchAnalyzer implements LiftAnalyzer{
         return roms[roms.length / 2];
     }
 
-    private static List<Rep> correctShortRom(List<Rep> reps, LiftParameters p){
+    static List<Rep> correctShortRom(List<Rep> reps, LiftParameters p){
         if(p.referenceRomM <= 0){
             return reps;
         }

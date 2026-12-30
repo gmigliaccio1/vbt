@@ -75,8 +75,67 @@ public final class ContinuousRepAnalyzer {
         return numbered;
     }
 
+    /**
+     * Measures the rep whose peak lies between two times, with the same baseline and rep window as
+     * the live detector but without its rejection rules. Used to add a rep by hand.
+     */
+    public static Rep measureForced(double[] t, double[] net, double[] gyroMag, int n,
+                                    LiftParameters p, double fromS, double toS){
+        if(n < 20){
+            return null;
+        }
+        double[] raw = new double[n];
+        for(int i = 1; i < n; i++){
+            double dt = Math.min(Math.max(t[i] - t[i - 1], 0.0), MAX_DT);
+            raw[i] = raw[i - 1] + net[i] * dt;
+        }
+        double[] v0 = new double[n];
+        List<double[]> knots = new ArrayList<>();
+        double[] base = driftBaseLine(t, net, gyroMag, raw, n, knots, p);
+        for(int i = 0; i < n; i++){
+            v0[i] = raw[i] - base[i];
+        }
+        double fs = (n - 1) / (t[n - 1] - t[0]);
+        double[] s = smooth(v0, Math.max(3, (int) Math.round(SMOOTH_S * fs)));
+        int[] peaks = findPeaks(s, p.minPeakHeight, (int) Math.round(p.minRepDistanceS * fs),
+                (int) Math.round(PEAK_WINDOW_S * fs));
+        int pk = -1;
+        int pkIndex = -1;
+        for(int k = 0; k < peaks.length; k++){
+            if(t[peaks[k]] >= fromS && t[peaks[k]] <= toS && (pk < 0 || s[peaks[k]] > s[pk])){
+                pk = peaks[k];
+                pkIndex = k;
+            }
+        }
+        if(pk < 0){
+            for(int i = 0; i < n; i++){
+                if(t[i] >= fromS && t[i] <= toS && (pk < 0 || s[i] > s[pk])){
+                    pk = i;
+                }
+            }
+        }
+        if(pk <= 0 || pk >= n - 1){
+            return null;
+        }
+        double level = 0.0;
+        if(pkIndex > 0 && t[pk] - t[peaks[pkIndex - 1]] <= p.cycleOffsetMaxS &&
+                !hasStillBetween(knots, t[peaks[pkIndex - 1]], t[pk])){
+            double sum = 0;
+            for(int i = peaks[pkIndex - 1]; i < pk; i++){
+                sum += v0[i];
+            }
+            level = sum / (pk - peaks[pkIndex - 1]);
+        }
+        return summarize(t, v0, level, gyroMag, n, pk, p, false);
+    }
+
     private static Rep summarize(double[] t, double[] v0, double level, double[] gyro, int n,
                                  int pk, LiftParameters p){
+        return summarize(t, v0, level, gyro, n, pk, p, true);
+    }
+
+    private static Rep summarize(double[] t, double[] v0, double level, double[] gyro, int n,
+                                 int pk, LiftParameters p, boolean applyGates){
         double peakV = v0[pk] - level;
         if(peakV <= 0){
             return null;
@@ -125,8 +184,11 @@ public final class ContinuousRepAnalyzer {
             gyroMax = Math.max(gyroMax, gyro[i]);
         }
         double dur = t[r] - t[l];
-        if(dur < p.minRepDurationS || peak < p.minPeakHeight || rom < p.minRomM ||
-                rom > p.maxRomM || (gyroMax > p.maxRepGyroDps && !spikeAllowed)){
+        if(applyGates && (dur < p.minRepDurationS || peak < p.minPeakHeight || rom < p.minRomM ||
+                rom > p.maxRomM || (gyroMax > p.maxRepGyroDps && !spikeAllowed))){
+            return null;
+        }
+        if(dur <= 0 || rom <= 0){
             return null;
         }
         return new Rep(0, t[l], t[r], rom / dur, peak * p.peakGain,

@@ -23,6 +23,7 @@
     <string name="col_rom">ROM</string>
     <string name="col_loss">Loss</string>
     <string name="history">History</string>
+    <string name="review">Review</string>
     <string name="history_hint">Tap a set to see its reps, long-press to delete it.</string>
     <string name="history_empty">No saved sets yet. Press New set after a set to save it.</string>
     <string name="set_saved">Set saved</string>
