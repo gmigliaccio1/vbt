@@ -8,6 +8,8 @@ public interface StreamingRepDetectionStrategy {
     void setListener(RepListener listener);
     void onSample(ImuSample sample);
     void newSet();
+    default void setCloseGrip(boolean on){
+    }
     void reset();
     RepListener.Status status();
 }

@@ -21,7 +21,7 @@ public final class ContinuousStreamingStrategy implements StreamingRepDetectionS
     private static final double MOVING_GYRO_DPS = 15.0;
     private static final double CALM_S = 1.0;
     private final Lift lift;
-    private final LiftParameters params;
+    private LiftParameters params;
     private final LiftAnalyzer analyzer;
     private RepListener listener = RepListener.NONE;
     private RepListener.Status status = RepListener.Status.CALIBRATING;
@@ -66,6 +66,18 @@ public final class ContinuousStreamingStrategy implements StreamingRepDetectionS
     @Override
     public RepListener.Status status(){
         return status;
+    }
+
+    @Override
+    public void setCloseGrip(boolean on){
+        if(lift != Lift.BENCH){
+            return;
+        }
+        if(on){
+            params = LiftProfiles.BENCH_CLOSE_GRIP;
+        }else{
+            params = LiftProfiles.BENCH_CONTINUOUS;
+        }
     }
 
     @Override

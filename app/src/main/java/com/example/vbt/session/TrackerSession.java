@@ -89,6 +89,15 @@ public final class TrackerSession implements BleSensorClient.Listener, RepListen
         });
     }
 
+    public void setCloseGrip(final boolean on) {
+        worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                strategy.setCloseGrip(on);
+            }
+        });
+    }
+
     public void newSet() {
         worker.execute(new Runnable() {
             @Override

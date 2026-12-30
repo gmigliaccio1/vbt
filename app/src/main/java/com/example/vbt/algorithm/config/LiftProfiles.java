@@ -8,6 +8,11 @@ public final class LiftProfiles {
             .repEndFraction(0.15).cycleOffsetMaxS(6.0).referenceRom(0.25).maxReportDelay(15.0)
             .build();
 
+    public static final LiftParameters BENCH_CLOSE_GRIP = LiftParameters.builder()
+            .minPeakHeight(0.10).minRepDistanceS(1.0).minRepDurationS(0.3).rom(0.12,0.40)
+            .repEndFraction(0.15).cycleOffsetMaxS(6.0).referenceRom(0.28).maxReportDelay(15.0)
+            .build();
+
     public static final LiftParameters BENCH_CALM = LiftParameters.builder()
             .minPeakHeight(0.10).minRepDistanceS(1.0).minRepDurationS(0.3).rom(0.12,0.40)
             .repEndFraction(0.15).cycleOffsetMaxS(6.0).knots(0.15,0.1,0.4)

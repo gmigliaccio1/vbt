@@ -16,6 +16,7 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -58,6 +59,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
     private static final String PREF_LOAD = "load";
     private static final String PREF_ALERT = "alert";
     private static final String PREF_TAG = "tag";
+    private static final String PREF_GRIP = "close_grip";
     private static final int DEFAULT_ALERT_PERCENT = 20;
     private TrackerSession session;
     private SetHistoryStore history;
@@ -71,6 +73,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
     private MaterialCardView cardLast;
     private LinearLayout repsContainer;
     private RadioGroup liftGroup;
+    private CheckBox cbCloseGrip;
     private TextInputEditText etLoad, etAlert, etTag;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
@@ -110,6 +113,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         cardLast = findViewById(R.id.cardLast);
         repsContainer = findViewById(R.id.repsContainer);
         liftGroup = findViewById(R.id.liftGroup);
+        cbCloseGrip = findViewById(R.id.cbCloseGrip);
         etLoad = findViewById(R.id.etLoad);
         etAlert = findViewById(R.id.etAlert);
         etTag = findViewById(R.id.etTag);
@@ -119,13 +123,17 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         currentLift = selectedLift();
         session = new TrackerSession(this, this, currentLift);
         showAlertStyle(false);
+        updateGripUi();
+        session.setCloseGrip(closeGrip());
 
         liftGroup.setOnCheckedChangeListener((group, checkedId) -> {
             saveSetIfAny(currentLift);
             clearSetDisplay();
             currentLift = selectedLift();
             session.selectLift(currentLift);
-            session.mark("set lift=" + currentLift.name() + " kg=" + loadKg() + " tag=" + tag());
+            updateGripUi();
+            session.setCloseGrip(closeGrip());
+            session.mark(setMarker());
         });
 
         btnConnect.setOnClickListener(v -> {
@@ -143,6 +151,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         findViewById(R.id.btnNewSet).setOnClickListener((View v) -> {
             saveSetIfAny(currentLift);
             clearSetDisplay();
+            session.setCloseGrip(closeGrip());
             session.newSet();
             String info;
             if(tag().isEmpty()){
@@ -150,7 +159,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
             }else{
                 info = currentLift.name() + " " + loadKg() + " kg [" + tag() + "]";
             }
-            session.mark("set lift=" + currentLift.name() + " kg=" + loadKg() + " tag=" + tag());
+            session.mark(setMarker());
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
             Toast.makeText(this, getString(R.string.new_set_started, info),
                     Toast.LENGTH_SHORT).show();
@@ -231,6 +240,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         etLoad.setText(p.getString(PREF_LOAD, ""));
         etAlert.setText(String.valueOf(p.getInt(PREF_ALERT, DEFAULT_ALERT_PERCENT)));
         etTag.setText(p.getString(PREF_TAG, ""));
+        cbCloseGrip.setChecked(p.getBoolean(PREF_GRIP, false));
     }
 
     private void savePreferences(){
@@ -238,6 +248,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
                 .putString(PREF_LIFT, selectedLift().name())
                 .putString(PREF_LOAD, textOf(etLoad))
                 .putString(PREF_TAG, textOf(etTag))
+                .putBoolean(PREF_GRIP, cbCloseGrip.isChecked())
                 .putInt(PREF_ALERT, alertPercent())
                 .apply();
     }
@@ -400,6 +411,30 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         } catch (RuntimeException ignored) {
 
         }
+    }
+
+    private boolean closeGrip(){
+        return currentLift == Lift.BENCH && cbCloseGrip.isChecked();
+    }
+
+    private void updateGripUi(){
+        if(currentLift == Lift.BENCH){
+            cbCloseGrip.setVisibility(View.VISIBLE);
+        }else{
+            cbCloseGrip.setVisibility(View.GONE);
+        }
+    }
+
+    private String setMarker(){
+        String grip = "";
+        if(currentLift == Lift.BENCH){
+            if(closeGrip()){
+                grip = " grip=close";
+            }else{
+                grip = " grip=comp";
+            }
+        }
+        return "set lift=" + currentLift.name() + " kg=" + loadKg() + " tag=" + tag() + grip;
     }
 
     private String tag(){

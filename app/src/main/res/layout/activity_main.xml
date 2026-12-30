@@ -79,6 +79,12 @@
             android:text="@string/lift_deadlift" />
     </RadioGroup>
 
+    <CheckBox
+        android:id="@+id/cbCloseGrip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/close_grip" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

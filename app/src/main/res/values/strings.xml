@@ -31,6 +31,7 @@
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
+    <string name="close_grip">Close grip</string>
     <string name="hint_tag">Tag (tng, 3-2-x…)</string>
     <string name="new_set_started">New set: %1$s</string>
 </resources>
