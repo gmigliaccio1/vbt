@@ -1,8 +1,17 @@
 <resources>
     <!-- Base application theme. -->
     <style name="Base.Theme.VelocityTracker" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">#006A60</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#A7F0E4</item>
+        <item name="colorOnPrimaryContainer">#00201C</item>
+        <item name="colorSecondaryContainer">#CCE8E2</item>
+        <item name="colorOnSecondaryContainer">#05201C</item>
+        <item name="colorSurface">#F6FAF9</item>
+        <item name="colorOnSurface">#161D1C</item>
+        <item name="colorSurfaceVariant">#DBE5E2</item>
+        <item name="colorOnSurfaceVariant">#3F4947</item>
+        <item name="android:colorBackground">#F6FAF9</item>
     </style>
 
     <style name="Theme.VelocityTracker" parent="Base.Theme.VelocityTracker" />
@@ -14,5 +23,11 @@
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="RepHeader" parent="RepCell">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 </resources>

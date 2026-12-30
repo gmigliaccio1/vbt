@@ -1,7 +1,16 @@
 <resources>
     <!-- Base application theme. -->
     <style name="Base.Theme.VelocityTracker" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">#52DAC8</item>
+        <item name="colorOnPrimary">#003732</item>
+        <item name="colorPrimaryContainer">#005049</item>
+        <item name="colorOnPrimaryContainer">#A7F0E4</item>
+        <item name="colorSecondaryContainer">#334B47</item>
+        <item name="colorOnSecondaryContainer">#CCE8E2</item>
+        <item name="colorSurface">#0E1514</item>
+        <item name="colorOnSurface">#DDE4E2</item>
+        <item name="colorSurfaceVariant">#2A3331</item>
+        <item name="colorOnSurfaceVariant">#BEC9C6</item>
+        <item name="android:colorBackground">#0E1514</item>
     </style>
 </resources>

@@ -27,13 +27,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/not_connected"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvBattery"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="" />
+                android:text=""
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <Button
@@ -48,39 +51,45 @@
         android:id="@+id/tvStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="" />
+        android:text=""
+        android:textColor="?attr/colorPrimary"
+        android:textSize="13sp" />
 
-    <RadioGroup
+    <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/liftGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_marginTop="8dp"
+        app:checkedButton="@+id/radioBench"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-        <RadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/radioBench"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:checked="true"
             android:text="@string/lift_bench" />
-
-        <RadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/radioSquat"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/lift_squat" />
-
-        <RadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/radioDeadlift"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/lift_deadlift" />
-    </RadioGroup>
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <CheckBox
+    <com.google.android.material.chip.Chip
         android:id="@+id/cbCloseGrip"
+        style="@style/Widget.Material3.Chip.Filter"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/close_grip" />
@@ -92,10 +101,11 @@
         android:orientation="horizontal">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart=""
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:hint="@string/hint_load">
 
@@ -107,11 +117,12 @@
                 android:inputType="numberDecimal"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
-
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
             android:layout_weight="1"
             android:hint="@string/hint_alert">
 
@@ -123,12 +134,12 @@
                 android:inputType="number"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
-
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd=""
             android:layout_weight="1"
             android:hint="@string/hint_tag">
 
@@ -146,8 +157,8 @@
         android:id="@+id/cardLast"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        app:cardCornerRadius="20dp"
+        android:layout_marginTop="12dp"
+        app:cardCornerRadius="28dp"
         app:cardElevation="0dp">
 
         <LinearLayout
@@ -155,27 +166,31 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="20dp">
 
             <TextView
                 android:id="@+id/tvLastRep"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dash"
-                android:textSize="72sp"
+                android:textSize="84sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvLastUnit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/unit_mean" />
+                android:text="@string/unit_mean"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tvLastDetail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:text="@string/no_reps_yet"
                 android:textSize="16sp" />
 
@@ -193,35 +208,30 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:orientation="horizontal"
-        android:paddingBottom="4dp">
+        android:paddingBottom="6dp">
 
         <TextView
-            style="@style/RepCell"
+            style="@style/RepHeader"
             android:layout_weight="0.7"
-            android:text="@string/col_rep"
-            android:textStyle="bold" />
+            android:text="@string/col_rep" />
 
         <TextView
-            style="@style/RepCell"
-            android:text="@string/col_mean"
-            android:textStyle="bold" />
+            style="@style/RepHeader"
+            android:text="@string/col_mean" />
 
         <TextView
-            style="@style/RepCell"
-            android:text="@string/col_peak"
-            android:textStyle="bold" />
+            style="@style/RepHeader"
+            android:text="@string/col_peak" />
 
         <TextView
-            style="@style/RepCell"
-            android:text="@string/col_rom"
-            android:textStyle="bold" />
+            style="@style/RepHeader"
+            android:text="@string/col_rom" />
 
         <TextView
-            style="@style/RepCell"
-            android:text="@string/col_loss"
-            android:textStyle="bold" />
+            style="@style/RepHeader"
+            android:text="@string/col_loss" />
     </LinearLayout>
 
     <ScrollView
@@ -245,6 +255,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
@@ -259,7 +270,7 @@
             android:id="@+id/btnHistory"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:text="@string/history" />
@@ -267,7 +278,7 @@
         <Button
             android:id="@+id/btnNewSet"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_weight="1"
             android:text="@string/new_set" />
     </LinearLayout>

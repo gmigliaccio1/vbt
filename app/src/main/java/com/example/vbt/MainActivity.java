@@ -18,7 +18,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +39,7 @@ import com.example.vbt.algorithm.model.Rep;
 import com.example.vbt.ble.BlePermissions;
 import com.example.vbt.ble.BleSensorClient;
 import com.example.vbt.session.TrackerSession;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textfield.TextInputEditText;
@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
     private TextView tvLastRep, tvLastUnit, tvLastDetail, tvLoss;
     private MaterialCardView cardLast;
     private LinearLayout repsContainer;
-    private RadioGroup liftGroup;
+    private MaterialButtonToggleGroup liftGroup;
     private CheckBox cbCloseGrip;
     private TextInputEditText etLoad, etAlert, etTag;
 
@@ -126,7 +126,10 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
         updateGripUi();
         session.setCloseGrip(closeGrip());
 
-        liftGroup.setOnCheckedChangeListener((group, checkedId) -> {
+        liftGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
             saveSetIfAny(currentLift);
             clearSetDisplay();
             currentLift = selectedLift();
@@ -183,7 +186,7 @@ public class MainActivity extends AppCompatActivity implements TrackerSession.Li
     }
 
     private Lift selectedLift() {
-        int id = liftGroup.getCheckedRadioButtonId();
+        int id = liftGroup.getCheckedButtonId();
         if (id == R.id.radioSquat) {
             return Lift.SQUAT;
         }
